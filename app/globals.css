@@ -38,6 +38,7 @@ body::after {
   position: relative; z-index: 1; width: min(100%, 440px); height: 100vh; height: 100dvh;
   margin: 0 auto; padding: clamp(8px, 1.5vh, 18px) 16px;
   display: flex; flex-direction: column; justify-content: center;
+  overflow: hidden;
   text-align: center;
 }
 .wrap.game-over::before {
@@ -118,7 +119,7 @@ h1 {
 .stage { position: relative; display: flex; justify-content: center; }
 .board {
   position: relative; z-index: 0;
-  width: min(100%, 420px, 46svh, max(100px, calc(100svh - 310px)));
+  width: min(100%, 420px, max(280px, calc(100svh - 330px)));
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px;
   background: linear-gradient(145deg, #292340, #121528 72%);
   border: 3px solid #e8bc78; border-radius: 24px;
@@ -149,12 +150,19 @@ h1 {
   }
 }
 .cell {
-  aspect-ratio: 1; font: inherit; font-size: clamp(2.6rem, 14vw, 4rem);
+  aspect-ratio: 1; min-width: 0; min-height: 0; overflow: hidden;
+  font: inherit;
+  font-size: clamp(1.6rem, 8vw, 2.4rem);
+  line-height: 1;               /* cegah emoji turun/terpotong */
+  padding: 0;                   /* button punya padding bawaan browser */
+  container-type: size;         /* aktifkan satuan cqmin untuk isi kotak */
   background: linear-gradient(145deg, #fff8e7, #f3e5cb);
   border: 1px solid #e6d4b8; border-radius: 14px; cursor: pointer;
   display: grid; place-items: center; transition: transform 0.12s, background 0.12s;
   box-shadow: inset 0 2px 3px #fff, 0 4px 8px #090d1d55;
 }
+/* Sel pemenang: potongan buah boleh keluar sedikit dari kotak saat terbelah */
+.cell.win { overflow: visible; z-index: 1; }
 .cell:hover:not(:disabled) { background: #fff; transform: scale(1.04); }
 .cell:disabled { cursor: default; }
 .cell:focus-visible, .new:focus-visible { outline: 4px solid var(--pine); outline-offset: 2px; }
@@ -170,12 +178,19 @@ h1 {
 .new:active { transform: translateY(3px); box-shadow: 0 2px 0 #432b50, 0 5px 12px #15152c66; }
 .mark {
   position: relative; width: 100%; height: 100%; display: grid; place-items: center;
+  font-size: 60cqmin;           /* emoji = 60% dari sisi kotak */
+  line-height: 1;
   filter: saturate(1.7) contrast(1.12) drop-shadow(0 3px 4px #24163366);
   animation: pop 0.22s ease-out;
 }
 
 /* Clip the duplicated fruit mark along the winning slash direction */
-.half { position: absolute; inset: 0; display: grid; place-items: center; filter: drop-shadow(0 5px 8px #14122b88); animation-duration: 0.65s; animation-fill-mode: both; animation-delay: 0.8s; }
+.half {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  line-height: 1;
+  filter: drop-shadow(0 5px 8px #14122b88);
+  animation-duration: 0.65s; animation-fill-mode: both; animation-delay: 0.8s;
+}
 .half.a { clip-path: polygon(0 0, 100% 0, 0 100%); animation-name: split-a; }
 .half.b { clip-path: polygon(100% 0, 100% 100%, 0 100%); animation-name: split-b; }
 .cell.cut-horizontal .half.a {
@@ -318,4 +333,33 @@ h1 {
   .ninja-chase { display: none; }
   .idle-ninja { display: none; }
   .win-ninja, .mad-ninja { animation: none; opacity: 1; }
+}
+
+@media (max-height: 740px) {
+  .wrap {
+    position: fixed;
+    inset: 0;
+    justify-content: flex-start;
+    height: 100dvh;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  h1 { font-size: clamp(1.35rem, 5.5vh, 2rem); }
+  .sub { margin: 2px 0 7px; }
+  .scores { margin-bottom: 7px; }
+  .score { padding: 4px; }
+  .status { margin-bottom: 7px; }
+  .stage { flex: 0 0 auto; }
+  .board {
+    width: clamp(220px, 39svh, 250px);
+    height: clamp(220px, 39svh, 250px);
+    aspect-ratio: 1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    overflow: hidden;
+    gap: 7px;
+    padding: 9px;
+    border-radius: 20px;
+  }
+  .new { flex: 0 0 auto; margin-top: 7px; padding-top: 7px; padding-bottom: 7px; }
 }
